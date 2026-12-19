@@ -1,3 +1,7 @@
+// Las variables de entorno deben cargarse antes que cualquier otro módulo,
+// porque la configuración de JWT y de base de datos se resuelve al importarse
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
@@ -15,10 +19,6 @@ const configRoutes = require('./routes/configRoutes');
 const logRoutes = require('./routes/logRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const responseRoutes = require('./routes/responseRoutes');
-
-
-// Cargar variables de entorno si no han sido cargadas
-require('dotenv').config();
 
 const app = express();
 
