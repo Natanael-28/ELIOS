@@ -1,7 +1,7 @@
 {
   "name": "elios",
   "version": "1.0.0",
-  "description": "Encuestas de Liderazgo para Instituciones y Organizaciones Sociales",
+  "description": "API REST para la gestión de encuestas de liderazgo en instituciones educativas",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
@@ -17,8 +17,8 @@
     "express",
     "mongoose"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "Josué Natanael Reyes Camargo",
+  "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "compression": "^1.7.4",
