@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
-    "seed": "node backend/utils/seeder.js"
+    "seed": "node backend/utils/seeder.js",
+    "test": "node --test \"backend/tests/**/*.test.js\""
   },
   "keywords": [
     "elios",
