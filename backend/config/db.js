@@ -6,6 +6,18 @@ const connectDB = async () => {
     console.log(`[Database] MongoDB Conectado: ${conn.connection.host}`);
   } catch (error) {
     console.warn(`[Advertencia] Conexión fallida a MongoDB normal: ${error.message}`);
+
+    // En producción no se recurre a la base en memoria: serviría una base
+    // efímera que se vacía en cada reinicio, perdiendo los datos sin avisar.
+    // Es preferible no arrancar y que el fallo sea visible de inmediato.
+    if (process.env.NODE_ENV === 'production') {
+      console.error(
+        '[Error] No se pudo conectar a MongoDB y el entorno es de producción. ' +
+        'Verifique MONGO_URI. ELIOS no arrancará con una base de datos en memoria.'
+      );
+      process.exit(1);
+    }
+
     console.log(`[Auto-Fix] Iniciando MongoDB en memoria para pruebas locales...`);
     
     try {

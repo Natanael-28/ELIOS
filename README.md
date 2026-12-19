@@ -28,6 +28,7 @@ acceso por rol y una bitácora de auditoría de cada acción.
 - [Pruebas](#pruebas)
 - [Referencia de la API](#referencia-de-la-api)
 - [Decisiones de diseño](#decisiones-de-diseño)
+- [Despliegue](#despliegue)
 - [Estado del proyecto](#estado-del-proyecto)
 - [Licencia](#licencia)
 
@@ -299,11 +300,47 @@ simetría.
 instalar MongoDB, lo que facilita revisarlo. La conexión real toma precedencia
 siempre que `MONGO_URI` apunte a una instancia disponible.
 
+## Despliegue
+
+El repositorio incluye un blueprint de Render (`render.yaml`) que publica la API
+desde el `Dockerfile` de la raíz. En Render: **New → Blueprint**, apuntando a
+este repositorio.
+
+La única variable que hay que aportar es `MONGO_URI`. El plan gratuito de
+[MongoDB Atlas](https://www.mongodb.com/cloud/atlas) (512 MB, sin tarjeta)
+alcanza de sobra; recuerde autorizar el acceso desde cualquier IP en *Network
+Access*, porque la IP de salida de Render no es fija. `JWT_SECRET` lo genera
+Render solo, así que nunca aparece en el código.
+
+Con la API desplegada, cree el administrador inicial ejecutando el sembrador una
+vez desde la consola del servicio:
+
+```bash
+npm run seed
+```
+
+La raíz del servicio sirve una portada con la referencia de endpoints y el
+estado del servicio en vivo; la API cuelga de `/api/v1`.
+
+**En producción la aplicación no arranca sin una base de datos real.** El
+respaldo en memoria que facilita el desarrollo local queda desactivado cuando
+`NODE_ENV=production`: servir una base que se vacía en cada reinicio, y hacerlo
+en silencio, es peor que no arrancar.
+
+Una advertencia sobre el plan gratuito de Render: el servicio se suspende tras
+un rato sin tráfico, de modo que la primera petición después de una pausa puede
+tardar cerca de un minuto.
+
+Para desplegar en otra plataforma basta el `Dockerfile`: escucha en `$PORT`,
+corre como usuario sin privilegios y trae un healthcheck contra
+`/api/v1/health`.
+
 ## Estado del proyecto
 
-Este repositorio contiene la API. El middleware de archivos estáticos ya está
-dispuesto para servir el cliente web desde `frontend/`, que es el siguiente paso
-previsto junto con el despliegue público de una instancia de demostración.
+Este repositorio contiene la API y una portada estática que documenta sus
+endpoints y muestra el estado del servicio. El cliente web completo —las
+pantallas para administrar encuestas y responderlas— es el siguiente paso, y se
+servirá desde `frontend/` a través del middleware que ya está dispuesto.
 
 ## Licencia
 
