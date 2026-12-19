@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test:
+    name: Pruebas de la API
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        # El runner de pruebas de Node admite patrones glob desde la versión 21
+        node-version: ['22.x', '24.x']
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar la suite de pruebas
+        run: npm test
+        env:
+          NODE_ENV: test
+          JWT_SECRET: secreto_de_integracion_continua
