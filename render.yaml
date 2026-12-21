@@ -1,0 +1,36 @@
+# Blueprint de Render para la API de ELIOS.
+# Para usarlo: New > Blueprint en Render, apuntando a este repositorio.
+#
+# MONGO_URI y JWT_SECRET no se guardan aquí. La primera la pide Render al
+# desplegar; la segunda la genera él mismo y nunca llega a verse en el código.
+
+services:
+  - type: web
+    name: elios-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Cadena de conexión de MongoDB Atlas. Es obligatoria: en producción la
+      # aplicación se niega a arrancar con una base en memoria, porque se
+      # vaciaría en cada reinicio.
+      - key: MONGO_URI
+        sync: false
+
+      # Render genera un secreto aleatorio en el primer despliegue.
+      # Cambiarlo invalida todas las sesiones abiertas.
+      - key: JWT_SECRET
+        generateValue: true
+
+      - key: JWT_EXPIRE
+        value: 30d
+
+      # Origen autorizado por CORS. '*' sirve para una demostración pública;
+      # con un frontend propio, poner aquí su URL.
+      - key: FRONTEND_URL
+        value: "*"

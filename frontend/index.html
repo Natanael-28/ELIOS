@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELIOS API</title>
+<meta name="description" content="API REST para la gestión de encuestas de liderazgo en instituciones educativas.">
+<style>
+  :root {
+    --bg: #f7f8fa; --panel: #ffffff; --line: #e3e6ec;
+    --ink: #121722; --muted: #5d6675; --accent: #1a73e8;
+    --get: #1565c0; --post: #2e7d32; --put: #ef6c00; --patch: #6a1b9a; --del: #c62828;
+    --code-bg: #f0f2f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1116; --panel: #161b22; --line: #2a313c;
+      --ink: #e7ebf0; --muted: #9aa4b2; --accent: #5ca0f2;
+      --get: #6aaef5; --post: #68c97a; --put: #f0a65c; --patch: #c08ae0; --del: #ef7b7b;
+      --code-bg: #1d232c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 16px 72px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 32px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .07em;
+       color: var(--muted); margin: 40px 0 14px; }
+  .status { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px;
+            border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+            font-size: .88rem; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: #2e7d32; } .dot.bad { background: #c62828; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel);
+          border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  td, th { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left;
+           vertical-align: top; font-size: .93rem; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .89em; }
+  td code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; }
+  .m { font-weight: 700; font-size: .78rem; font-family: ui-monospace, Consolas, monospace; }
+  .GET{color:var(--get)} .POST{color:var(--post)} .PUT{color:var(--put)}
+  .PATCH{color:var(--patch)} .DELETE{color:var(--del)}
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+        padding: 15px; overflow-x: auto; font-size: .87rem; }
+  a { color: var(--accent); }
+  footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: .88rem; }
+  .note { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+          border-radius: 8px; padding: 13px 16px; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>ELIOS API</h1>
+    <p class="sub">Encuestas de liderazgo para instituciones educativas. API REST sobre Node.js, Express y MongoDB.</p>
+    <span class="status"><span class="dot" id="dot"></span><span id="estado">Comprobando el servicio…</span></span>
+  </header>
+
+  <p>Este dominio expone únicamente la API. Todas las rutas cuelgan de
+  <code>/api/v1</code> y, salvo el chequeo de salud y el inicio de sesión,
+  requieren la cabecera <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+
+  <div class="note">
+    Hay tres roles con alcances distintos. <strong>Administrador</strong> gestiona
+    todo el sistema; <strong>Docente</strong> administra sus encuestas y los cursos
+    que tiene asignados; <strong>Estudiante</strong> responde las encuestas
+    dirigidas a sus cursos, una sola vez cada una.
+  </div>
+
+  <h2>Autenticación</h2>
+  <table>
+    <tr><th>Método</th><th>Ruta</th><th>Acceso</th></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/health</code></td><td>Público</td></tr>
+    <tr><td class="m POST">POST</td><td><code>/api/v1/auth/login</code></td><td>Público</td></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/auth/me</code></td><td>Autenticado</td></tr>
+    <tr><td class="m PUT">PUT</td><td><code>/api/v1/auth/profile</code></td><td>Autenticado</td></tr>
+  </table>
+
+  <h2>Recursos</h2>
+  <table>
+    <tr><th>Método</th><th>Ruta</th><th>Descripción</th></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/users</code></td><td>Usuarios, con filtros y paginación</td></tr>
+    <tr><td class="m POST">POST</td><td><code>/api/v1/users</code></td><td>Registrar un usuario</td></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/courses</code></td><td>Cursos; el docente ve los suyos</td></tr>
+    <tr><td class="m POST">POST</td><td><code>/api/v1/courses/:id/students</code></td><td>Inscribir estudiantes</td></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/surveys</code></td><td>Encuestas, filtradas según el rol</td></tr>
+    <tr><td class="m PATCH">PATCH</td><td><code>/api/v1/surveys/:id/status</code></td><td>Publicar o cerrar una encuesta</td></tr>
+    <tr><td class="m POST">POST</td><td><code>/api/v1/responses</code></td><td>Registrar respuestas de un estudiante</td></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/reports/surveys/:id</code></td><td>Participación y desglose por pregunta</td></tr>
+    <tr><td class="m GET">GET</td><td><code>/api/v1/logs</code></td><td>Bitácora de auditoría</td></tr>
+  </table>
+
+  <h2>Ejemplo</h2>
+<pre><code>curl -X POST <span id="base">…</span>/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@elios.edu.co","password":"tu_password"}'</code></pre>
+
+  <footer>
+    Referencia completa de endpoints, arquitectura y decisiones de diseño en el
+    <a href="https://github.com/Natanael-28/ELIOS">repositorio</a>.
+  </footer>
+
+</div>
+<script src="/portada.js" defer></script>
+</body>
+</html>

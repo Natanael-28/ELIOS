@@ -1,8 +1,8 @@
+// Cargar variables de entorno antes de importar los módulos que las consumen
+require('dotenv').config();
+
 const app = require('./app');
 const connectDB = require('./config/db');
-
-// Cargar variables de entorno
-require('dotenv').config();
 
 const PORT = process.env.PORT || 5000;
 

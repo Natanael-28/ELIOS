@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { jwtSecret, jwtExpire } = require('../config/jwt');
 
 /**
  * Genera un token JWT firmado.
@@ -7,9 +8,9 @@ const jwt = require('jsonwebtoken');
  */
 const generateToken = (id) => {
   return jwt.sign(
-    { id }, 
-    process.env.JWT_SECRET || 'clave_secreta_fallback', 
-    { expiresIn: process.env.JWT_EXPIRE || '30d' }
+    { id },
+    jwtSecret,
+    { expiresIn: jwtExpire }
   );
 };
 

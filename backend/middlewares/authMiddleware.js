@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { jwtSecret } = require('../config/jwt');
 
 const protect = async (req, res, next) => {
   let token;
@@ -10,8 +11,8 @@ const protect = async (req, res, next) => {
       // Extraer el token del encabezado: "Bearer <token>"
       token = req.headers.authorization.split(' ')[1];
 
-      // Verificar firma y descifrar el token JWT
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      // Verificar firma y descifrar el token JWT con el mismo secreto de la firma
+      const decoded = jwt.verify(token, jwtSecret);
 
       // Obtener el usuario completo de la base de datos excluyendo la contraseña
       const user = await User.findById(decoded.id);
